@@ -7,11 +7,11 @@ import com.cortezromeo.clansplus.clan.ClanManager;
 import com.cortezromeo.clansplus.language.Messages;
 import com.cortezromeo.clansplus.storage.PluginDataManager;
 import com.cortezromeo.clansplus.util.MessageUtil;
+import com.cortezromeo.clansplus.util.TimeUtil;
 import com.tcoded.folialib.wrapper.task.WrappedTask;
 import org.bukkit.Bukkit;
 
 import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -30,7 +30,7 @@ public class FundTask implements Runnable {
         if (!Settings.CLAN_FUND_DAILY_FEE_ENABLED) return;
 
         Date date = new Date();
-        DateFormat dateFormat = new SimpleDateFormat("HH:mm:ss");
+        DateFormat dateFormat = TimeUtil.getDateFormat("HH:mm:ss");
         String strDate = dateFormat.format(date);
 
         if (!strDate.equals(Settings.CLAN_FUND_DAILY_FEE_TIME)) return;

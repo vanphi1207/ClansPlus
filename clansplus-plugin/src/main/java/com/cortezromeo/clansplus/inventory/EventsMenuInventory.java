@@ -8,13 +8,13 @@ import com.cortezromeo.clansplus.language.Messages;
 import com.cortezromeo.clansplus.storage.PluginDataManager;
 import com.cortezromeo.clansplus.util.ItemUtil;
 import com.cortezromeo.clansplus.util.StringUtil;
+import com.cortezromeo.clansplus.util.TimeUtil;
 import com.tcoded.folialib.wrapper.task.WrappedTask;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -137,7 +137,7 @@ public class EventsMenuInventory extends ClanPlusInventoryBase {
 
             List<String> warEventItemLore = new ArrayList<>();
             for (String lore : EventManager.getWarEvent().isStarting() ? fileConfiguration.getStringList("items.warEvent.lore.starting") : fileConfiguration.getStringList("items.warEvent.lore.not-starting")) {
-                lore = lore.replace("%closestTimeFrame%", new SimpleDateFormat("HH:mm:ss").format(new Date(EventManager.getWarEvent().getClosestTimeFrameMillis())));
+                lore = lore.replace("%closestTimeFrame%", TimeUtil.format("HH:mm:ss", new Date(EventManager.getWarEvent().getClosestTimeFrameMillis())));
                 lore = lore.replace("%closestTimeFrameTimeLeft%", String.valueOf(StringUtil.getTimeFormat(EventManager.getWarEvent().getClosestTimeFrameTimeLeft(), Messages.TIME_FORMAT_HHMMSS, Messages.TIME_FORMAT_MMSS, Messages.TIME_FORMAT_SS)));
                 lore = lore.replace("%minimumPlayerOnline%", String.valueOf(EventManager.getWarEvent().MINIMUM_PLAYER_ONLINE));
                 lore = lore.replace("%eventTimeLeft%", StringUtil.getTimeFormat(EventManager.getWarEvent().getTimeLeft(), Messages.TIME_FORMAT_HHMMSS, Messages.TIME_FORMAT_MMSS, Messages.TIME_FORMAT_SS));

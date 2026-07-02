@@ -2,10 +2,10 @@ package com.cortezromeo.clansplus.task;
 
 import com.cortezromeo.clansplus.ClansPlus;
 import com.cortezromeo.clansplus.clan.EventManager;
+import com.cortezromeo.clansplus.util.TimeUtil;
 import com.tcoded.folialib.wrapper.task.WrappedTask;
 
 import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
@@ -20,7 +20,7 @@ public class EventTask implements Runnable {
     @Override
     public void run() {
         Date date = new Date();
-        DateFormat dateFormat = new SimpleDateFormat("HH:mm:ss");
+        DateFormat dateFormat = TimeUtil.getDateFormat("HH:mm:ss");
         String strDate = dateFormat.format(date);
 
         // war event

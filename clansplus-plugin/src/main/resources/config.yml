@@ -18,6 +18,10 @@ debug:
 # vi (Vietnamese)
 language: en
 
+# Time zone used for scheduled events, daily fund fees, and displayed dates.
+# Use an IANA time zone ID, for example: UTC, Asia/Ho_Chi_Minh, America/New_York.
+time-zone: Asia/Ho_Chi_Minh
+
 # Which database should be used to handle data.
 # Please restart the server after changing the values below.
 database:

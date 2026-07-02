@@ -16,14 +16,13 @@ import org.yaml.snakeyaml.external.biz.base64Coder.Base64Coder;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 
 public class StringUtil {
 
     public static String dateTimeToDateFormat(long time) {
         if (time == 0) return ClansPlus.nms.addColor(Messages.UNKNOWN);
-        return new SimpleDateFormat("HH:mm:ss dd/MM/yyyy").format(new Date(time));
+        return TimeUtil.format("HH:mm:ss dd/MM/yyyy", new Date(time));
     }
 
     public static String getCurrencySymbolFormat(CurrencyType currencyType) {

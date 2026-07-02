@@ -11,10 +11,7 @@ import com.cortezromeo.clansplus.clan.skill.plugin.BoostScoreSkill;
 import com.cortezromeo.clansplus.file.EventsFile;
 import com.cortezromeo.clansplus.language.Messages;
 import com.cortezromeo.clansplus.storage.PluginDataManager;
-import com.cortezromeo.clansplus.util.CommandUtil;
-import com.cortezromeo.clansplus.util.HashMapUtil;
-import com.cortezromeo.clansplus.util.MessageUtil;
-import com.cortezromeo.clansplus.util.StringUtil;
+import com.cortezromeo.clansplus.util.*;
 import com.tcoded.folialib.wrapper.task.WrappedTask;
 import io.lumine.mythic.bukkit.MythicBukkit;
 import io.lumine.mythic.core.mobs.ActiveMob;
@@ -461,7 +458,7 @@ public class WarEvent {
             }
             for (String requiredWorld : WORLD_REQUIREMENT_WORLDS)
                 eventRequiredWorlds.append(MESSAGES_EVENT_NOT_STARTING_PLACEHOLDER_REQUIREDWORLDS.replace("%requiredWorld%", requiredWorld)).append("\n");
-            sendMessage(player, MESSAGES_EVENT_NOT_STARTING.replace("%eventTimeFrame%", eventTimeFrame.toString()).replace("%requiredWorlds%", eventRequiredWorlds.toString()).replace("%closestTimeFrame%", new SimpleDateFormat("HH:mm:ss").format(new Date(getClosestTimeFrameMillis()))).replace("%closestTimeFrameTimeLeft%", String.valueOf(StringUtil.getTimeFormat(getClosestTimeFrameTimeLeft(), Messages.TIME_FORMAT_HHMMSS, Messages.TIME_FORMAT_MMSS, Messages.TIME_FORMAT_SS))).replace("%minimumPlayerOnline%", String.valueOf(MINIMUM_PLAYER_ONLINE)));
+            sendMessage(player, MESSAGES_EVENT_NOT_STARTING.replace("%eventTimeFrame%", eventTimeFrame.toString()).replace("%requiredWorlds%", eventRequiredWorlds.toString()).replace("%closestTimeFrame%", TimeUtil.format("HH:mm:ss", new Date(getClosestTimeFrameMillis()))).replace("%closestTimeFrameTimeLeft%", String.valueOf(StringUtil.getTimeFormat(getClosestTimeFrameTimeLeft(), Messages.TIME_FORMAT_HHMMSS, Messages.TIME_FORMAT_MMSS, Messages.TIME_FORMAT_SS))).replace("%minimumPlayerOnline%", String.valueOf(MINIMUM_PLAYER_ONLINE)));
         } else {
             StringBuilder eventRequiredWorlds = new StringBuilder();
             for (String requiredWorld : WORLD_REQUIREMENT_WORLDS)
@@ -474,7 +471,7 @@ public class WarEvent {
 
     public long getClosestTimeFrameMillis() {
         List<Long> timeFrameMillisList = new ArrayList<>();
-        DateFormat dateFormat = new SimpleDateFormat("HH:mm:ss");
+        DateFormat dateFormat = TimeUtil.getDateFormat("HH:mm:ss");
         String currentTimeDateFormat = dateFormat.format(new Date());
         for (String timeFrame : EVENT_TIME_FRAME) {
             try {
@@ -496,7 +493,7 @@ public class WarEvent {
     }
 
     public long getClosestTimeFrameTimeLeft() {
-        DateFormat dateFormat = new SimpleDateFormat("HH:mm:ss");
+        DateFormat dateFormat = TimeUtil.getDateFormat("HH:mm:ss");
         try {
             Date currentTimeDateFormat = dateFormat.parse(dateFormat.format(new Date()));
             long closestTimeFrameTimeLeft = (getClosestTimeFrameMillis() - currentTimeDateFormat.getTime()) / 1000;
@@ -504,7 +501,7 @@ public class WarEvent {
             else {
                 Date closestTimeFrameOnTheNextDay = new Date(getClosestTimeFrameMillis());
 
-                Calendar calendar = Calendar.getInstance();
+                Calendar calendar = TimeUtil.getCalendar();
                 calendar.setTime(closestTimeFrameOnTheNextDay);
                 calendar.add(Calendar.DAY_OF_MONTH, 1);
                 closestTimeFrameOnTheNextDay = calendar.getTime();

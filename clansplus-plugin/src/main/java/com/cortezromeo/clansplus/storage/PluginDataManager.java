@@ -11,6 +11,7 @@ import com.cortezromeo.clansplus.clan.EventManager;
 import com.cortezromeo.clansplus.enums.CustomHeadCategory;
 import com.cortezromeo.clansplus.support.CustomHeadSupport;
 import com.cortezromeo.clansplus.util.MessageUtil;
+import com.cortezromeo.clansplus.util.TimeUtil;
 import com.tchristofferson.configupdater.ConfigUpdater;
 import org.bukkit.command.CommandSender;
 import org.json.JSONArray;
@@ -23,7 +24,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.sql.Statement;
-import java.text.SimpleDateFormat;
+import java.text.DateFormat;
 import java.util.*;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -362,10 +363,10 @@ public class PluginDataManager {
         // Save database before backing up
         saveAllDatabase();
 
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat(Settings.DATABASE_BACK_UP_FILE_NAME_FORMAT);
+        DateFormat dateFormat = TimeUtil.getDateFormat(Settings.DATABASE_BACK_UP_FILE_NAME_FORMAT);
         Date date = new Date();
         if (backupFileName == null)
-            backupFileName = simpleDateFormat.format(date) + " (" + databaseType.toString().toLowerCase() + ")";
+            backupFileName = dateFormat.format(date) + " (" + databaseType.toString().toLowerCase() + ")";
         String zipFileName = backupPath + backupFileName + ".zip";
 
         if (ClansPlus.databaseType == DatabaseType.YAML) {

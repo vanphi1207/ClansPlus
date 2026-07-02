@@ -8,12 +8,14 @@ import org.bukkit.configuration.file.FileConfiguration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.TimeZone;
 
 public class Settings {
 
     public static boolean DEBUG_ENABLED;
     public static String DEBUG_PREFIX;
     public static String LANGUAGE;
+    public static TimeZone TIME_ZONE;
     public static String DATABASE_TYPE;
     public static boolean DATABASE_SETTING_SMART_LOADING_ENABLED;
     public static boolean DATABASAE_SETTING_FIX_BUG_DATABASE_ENABLED;
@@ -109,6 +111,11 @@ public class Settings {
         DEBUG_ENABLED = configuration.getBoolean("debug.enabled");
         DEBUG_PREFIX = configuration.getString("debug.prefix");
         LANGUAGE = configuration.getString("language");
+        String timeZoneId = configuration.getString("time-zone", TimeZone.getDefault().getID());
+        TIME_ZONE = TimeZone.getTimeZone(timeZoneId);
+        if (!TIME_ZONE.getID().equals(timeZoneId) && !"GMT".equalsIgnoreCase(timeZoneId)) {
+            MessageUtil.log("&eInvalid time-zone &c&l" + timeZoneId + "&r&e in config.yml. Falling back to GMT.");
+        }
         DATABASE_TYPE = configuration.getString("database.type");
         DATABASE_SETTING_SMART_LOADING_ENABLED = configuration.getBoolean("database.smart-loading.enabled");
         DATABASAE_SETTING_FIX_BUG_DATABASE_ENABLED = configuration.getBoolean("database.fix-bug-database.enabled");
