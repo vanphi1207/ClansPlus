@@ -73,9 +73,14 @@ public class WarEvent {
     public List<String> STARTING_COMMANDS;
     public boolean ENDING_REWARD_ENABLED;
     public List<String> ENDING_COMMANDS;
+    public boolean SCORE_BROADCAST_ENABLED;
+    public int SCORE_BROADCAST_INTERVAL;
+    public int SCORE_BROADCAST_MAX_TOP;
+    public String MESSAGES_SCORE_BROADCAST;
     private boolean STARTING = false;
     private long MAXTIMELEFT = 0;
     private long TIMELEFT = 0;
+    private long scoreBroadcastCounter = 0;
     private HashMap<String, Long> playerDamagesCaused = new HashMap<>();
     private HashMap<String, Long> playerDamagesCollected = new HashMap<>();
     private HashMap<String, Long> clanScoreCollected = new HashMap<>();
@@ -121,16 +126,25 @@ public class WarEvent {
         ENDING_SOUND_NAME = eventFileConfig.getString(eventPath + "sound-settings.ending-sound.name");
         ENDING_SOUND_PITCH = eventFileConfig.getInt(eventPath + "sound-settings.ending-sound.pitch");
         ENDING_SOUND_VOLUME = eventFileConfig.getInt(eventPath + "sound-settings.ending-sound.volume");
+        // Clear before repopulating so removed/renamed entries don't linger after reload
+        SCORE_VANILLA_MOBS.clear();
+        SCORE_MYTHICMOBS_MOBS.clear();
         for (String vanillaMob : eventFileConfig.getConfigurationSection(eventPath + "score-settings.vanilla-mobs").getKeys(false)) {
-            vanillaMob = vanillaMob.toUpperCase();
-            SCORE_VANILLA_MOBS.put(vanillaMob, eventFileConfig.getInt(eventPath + "score-settings.vanilla-mobs." + vanillaMob));
+            // Use the original key (case-preserved) for YAML lookup, store uppercase key in map
+            int score = eventFileConfig.getInt(eventPath + "score-settings.vanilla-mobs." + vanillaMob);
+            SCORE_VANILLA_MOBS.put(vanillaMob.toUpperCase(), score);
         }
-        for (String mythicMob : eventFileConfig.getConfigurationSection(eventPath + "score-settings.mythicmobs-mobs").getKeys(false))
+        for (String mythicMob : eventFileConfig.getConfigurationSection(eventPath + "score-settings.mythicmobs-mobs").getKeys(false)) {
             SCORE_MYTHICMOBS_MOBS.put(mythicMob, eventFileConfig.getInt(eventPath + "score-settings.mythicmobs-mobs." + mythicMob));
+        }
         SCORE_PLAYER = eventFileConfig.getInt(eventPath + "score-settings.player");
         STARTING_COMMANDS = eventFileConfig.getStringList(eventPath + "commands.starting-commands");
         ENDING_REWARD_ENABLED = eventFileConfig.getBoolean(eventPath + "ending-rewards.enabled");
         ENDING_COMMANDS = eventFileConfig.getStringList(eventPath + "commands.ending-commands");
+        SCORE_BROADCAST_ENABLED = eventFileConfig.getBoolean(eventPath + "score-broadcast.enabled");
+        SCORE_BROADCAST_INTERVAL = eventFileConfig.getInt(eventPath + "score-broadcast.interval");
+        SCORE_BROADCAST_MAX_TOP = eventFileConfig.getInt(eventPath + "score-broadcast.max-top");
+        MESSAGES_SCORE_BROADCAST = eventFileConfig.getString(eventPath + "score-broadcast.message");
     }
 
     // start the event
@@ -149,6 +163,7 @@ public class WarEvent {
         TIMELEFT = EVENT_TIME;
         MAXTIMELEFT = TIMELEFT;
         STARTING = true;
+        scoreBroadcastCounter = SCORE_BROADCAST_INTERVAL;
 
         // send event starting messages and create boss bar
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -169,6 +184,16 @@ public class WarEvent {
                 // update boss bar
                 for (Player player : Bukkit.getOnlinePlayers())
                     ClansPlus.support.getFoliaLib().getScheduler().runAtEntity(player, task -> createBossBar(player));
+
+                // periodic score broadcast
+                if (SCORE_BROADCAST_ENABLED && SCORE_BROADCAST_INTERVAL > 0) {
+                    scoreBroadcastCounter--;
+                    if (scoreBroadcastCounter <= 0) {
+                        broadcastCurrentScore();
+                        scoreBroadcastCounter = SCORE_BROADCAST_INTERVAL;
+                    }
+                }
+
                 TIMELEFT--;
             }
             // ending event
@@ -177,6 +202,33 @@ public class WarEvent {
             }
         }, 0, 20L);
 
+    }
+
+    public void broadcastCurrentScore() {
+        if (!isStarting() || clanScoreCollected.isEmpty()) return;
+
+        List<String> topClans = HashMapUtil.sortFromGreatestToLowestL(getClanScoreCollected());
+        String message = MESSAGES_SCORE_BROADCAST;
+
+        // replace %timeLeft%
+        message = message.replace("%timeLeft%", StringUtil.getTimeFormat(TIMELEFT, Messages.TIME_FORMAT_HHMMSS, Messages.TIME_FORMAT_MMSS, Messages.TIME_FORMAT_SS));
+
+        // replace top placeholders up to SCORE_BROADCAST_MAX_TOP
+        for (int i = 0; i < SCORE_BROADCAST_MAX_TOP; i++) {
+            int rank = i + 1;
+            try {
+                String clanName = topClans.get(i);
+                message = message.replace("%topScore_" + rank + "_name%", clanName);
+                message = message.replace("%topScore_" + rank + "_score%", String.valueOf(getClanScoreCollected(clanName)));
+            } catch (Exception e) {
+                message = message.replace("%topScore_" + rank + "_name%", Messages.UNKNOWN);
+                message = message.replace("%topScore_" + rank + "_score%", "0");
+            }
+        }
+
+        final String finalMessage = message;
+        for (Player player : Bukkit.getOnlinePlayers())
+            sendMessage(player, finalMessage);
     }
 
     public void endEvent(boolean sendMessage, boolean playSound, boolean reward) {
@@ -333,8 +385,13 @@ public class WarEvent {
         if (WORLD_REQUIREMENT_ENABLED) if (!WORLD_REQUIREMENT_WORLDS.contains(damager.getWorld().getName())) return;
 
         IClanData damagerClanData = PluginDataManager.getClanDatabaseByPlayerName(damager.getName());
-
         if (damagerClanData == null) return;
+
+        // Bug fix: skip same-clan and ally damage — only enemy combat counts in the leaderboard
+        IClanData victimClanData = PluginDataManager.getClanDatabaseByPlayerName(victim.getName());
+        if (victimClanData == null) return;
+        if (damagerClanData.getName().equals(victimClanData.getName())) return;
+        if (!damagerClanData.getAllies().isEmpty() && damagerClanData.getAllies().contains(victimClanData.getName())) return;
 
         SkillData dodgeSkillData = SkillManager.getSkillData().get(SkillManager.getSkillID(PluginSkill.DODGE));
         if (dodgeSkillData != null) {
@@ -351,6 +408,24 @@ public class WarEvent {
             if (skillData != null) if (SkillManager.getSkillID(PluginSkill.DODGE) != skillData.getId())
                 skillData.onDamage(skillData, event);
         }
+    }
+
+    public void onProjectileDamage(Player shooter, Player victim, double damage) {
+        if (!isStarting()) return;
+        if (shooter == null || victim == null) return;
+        if (!ClanManager.isPlayerInClan(shooter) || !ClanManager.isPlayerInClan(victim)) return;
+        if (WORLD_REQUIREMENT_ENABLED) if (!WORLD_REQUIREMENT_WORLDS.contains(shooter.getWorld().getName())) return;
+
+        IClanData shooterClanData = PluginDataManager.getClanDatabaseByPlayerName(shooter.getName());
+        IClanData victimClanData = PluginDataManager.getClanDatabaseByPlayerName(victim.getName());
+        if (shooterClanData == null || victimClanData == null) return;
+
+        // Only count damage against enemy clans
+        if (shooterClanData.getName().equals(victimClanData.getName())) return;
+        if (!shooterClanData.getAllies().isEmpty() && shooterClanData.getAllies().contains(victimClanData.getName())) return;
+
+        getPlayerDamagesCaused().put(shooter.getName(), getPlayerDamagesCaused(shooter.getName()) + (long) damage);
+        getPlayerDamagesCollected().put(victim.getName(), getPlayerDamagesCollected(victim.getName()) + (long) damage);
     }
 
     public void onPlayerDie(PlayerDeathEvent event) {
@@ -377,7 +452,6 @@ public class WarEvent {
             if (killerClanData.getAllies().contains(victimClanData.getName())) return;
 
         killerClanData.setScore(killerClanData.getScore() + SCORE_PLAYER);
-        // save to hash map because the database will update a lot during war event
         PluginDataManager.saveClanDatabaseToHashMap(killerClanData.getName(), killerClanData);
         clanScoreCollected.put(killerClanData.getName(), getClanScoreCollected(killerClanData.getName()) + SCORE_PLAYER);
 
@@ -386,8 +460,11 @@ public class WarEvent {
         if (boostScoreSkillData != null) {
             boostScoreSkillData.onDie(boostScoreSkillData, killer.getName(), entityVictim.getName(), false);
             int clanBoostScoreSkillLevel = killerClanData.getSkillLevel().get(boostScoreSkillData.getId());
-            if (clanBoostScoreSkillLevel > 0)
-                checkBoostScore = MESSAGES_CLAN_BROADCAST_PLACEHOLDER_CHECKBOOSTSCORE.replace("%bonusScore%", String.valueOf(BoostScoreSkill.boostScoreLevel.get(clanBoostScoreSkillLevel)));
+            if (clanBoostScoreSkillLevel > 0) {
+                int bonusScore = BoostScoreSkill.boostScoreLevel.get(clanBoostScoreSkillLevel);
+                clanScoreCollected.put(killerClanData.getName(), getClanScoreCollected(killerClanData.getName()) + bonusScore);
+                checkBoostScore = MESSAGES_CLAN_BROADCAST_PLACEHOLDER_CHECKBOOSTSCORE.replace("%bonusScore%", String.valueOf(bonusScore));
+            }
         }
         alertClan(killerClanData.getName(), MESSAGES_CLAN_BROADCAST_GAIN_SCORE_PLAYER.replace("%player%", killer.getName()).replace("%target%", entityVictim.getName()).replace("%score%", String.valueOf(SCORE_PLAYER)).replace("%checkBoostScore%", checkBoostScore));
     }
@@ -434,7 +511,6 @@ public class WarEvent {
         }
 
         killerClanData.setScore(killerClanData.getScore() + scoreAdded);
-        // save to hash map because the database will update a lot during war event
         PluginDataManager.saveClanDatabaseToHashMap(killerClanData.getName(), killerClanData);
         clanScoreCollected.put(killerClanData.getName(), getClanScoreCollected(killerClanData.getName()) + scoreAdded);
 
@@ -443,8 +519,11 @@ public class WarEvent {
         if (boostScoreSkillData != null) {
             boostScoreSkillData.onDie(boostScoreSkillData, killer.getName(), entityName, true);
             int clanBoostScoreSkillLevel = killerClanData.getSkillLevel().get(boostScoreSkillData.getId());
-            if (clanBoostScoreSkillLevel > 0)
-                checkBoostScore = MESSAGES_CLAN_BROADCAST_PLACEHOLDER_CHECKBOOSTSCORE.replace("%bonusScore%", String.valueOf(BoostScoreSkill.boostScoreLevel.get(clanBoostScoreSkillLevel)));
+            if (clanBoostScoreSkillLevel > 0) {
+                int bonusScore = BoostScoreSkill.boostScoreLevel.get(clanBoostScoreSkillLevel);
+                clanScoreCollected.put(killerClanData.getName(), getClanScoreCollected(killerClanData.getName()) + bonusScore);
+                checkBoostScore = MESSAGES_CLAN_BROADCAST_PLACEHOLDER_CHECKBOOSTSCORE.replace("%bonusScore%", String.valueOf(bonusScore));
+            }
         }
         alertClan(killerClanData.getName(), MESSAGES_CLAN_BROADCAST_GAIN_SCORE_MOB.replace("%player%", killer.getName()).replace("%target%", entityVictim.getName()).replace("%score%", String.valueOf(scoreAdded)).replace("%checkBoostScore%", checkBoostScore));
     }

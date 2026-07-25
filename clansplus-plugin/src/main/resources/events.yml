@@ -118,6 +118,25 @@ events:
       ending-commands:
         - none
 
+    # Periodically broadcast current score rankings while the event is running
+    score-broadcast:
+      enabled: true
+      # How often to broadcast (in seconds)
+      interval: 120
+      # How many top clans to show in the broadcast
+      max-top: 3
+      message: |
+        &#fc3903&m━━━━━━━━━━━━&r &#fc7703CLAN WAR &#fc3903&m━━━━━━━━━━━━━&r
+                  &eCurrent standings
+        &r
+        &fTop clans:
+          &#fcd3031st. &f%topScore_1_name% &#85a832+%topScore_1_score% pts
+          &#cccccc2nd. &f%topScore_2_name% &#85a832+%topScore_2_score% pts
+          &#7542003rd. &f%topScore_3_name% &#85a832+%topScore_3_score% pts
+        &r
+        &fTime left: &a%timeLeft%
+        &#fc3903&m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
     # Notifications
     messages:
       prefix: '&#fc7703&lCLAN WAR&r '

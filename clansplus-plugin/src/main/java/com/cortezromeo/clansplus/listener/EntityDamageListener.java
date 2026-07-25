@@ -77,6 +77,8 @@ public class EntityDamageListener implements Listener {
 
                         if (!ClanManager.isPlayerInClan(shooter) || !ClanManager.isPlayerInClan(victim)) return;
 
+                        EventManager.getWarEvent().onProjectileDamage(shooter, victim, event.getDamage());
+
                         int checkEvent = 0;
 
                         String victimClanName = PluginDataManager.getPlayerDatabase(victim.getName()).getClan();
