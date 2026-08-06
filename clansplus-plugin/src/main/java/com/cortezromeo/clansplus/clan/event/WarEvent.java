@@ -181,9 +181,14 @@ public class WarEvent {
 
         wrappedTask = ClansPlus.support.getFoliaLib().getScheduler().runTimerAsync(() -> {
             if (TIMELEFT > 0) {
-                // update boss bar
-                for (Player player : Bukkit.getOnlinePlayers())
-                    ClansPlus.support.getFoliaLib().getScheduler().runAtEntity(player, task -> createBossBar(player));
+                TIMELEFT--;
+
+                // update boss bar only while time still remains; avoids dispatching a
+                // createBossBar task that would race with endEvent and render "0 giây"
+                if (TIMELEFT > 0) {
+                    for (Player player : Bukkit.getOnlinePlayers())
+                        ClansPlus.support.getFoliaLib().getScheduler().runAtEntity(player, task -> createBossBar(player));
+                }
 
                 // periodic score broadcast
                 if (SCORE_BROADCAST_ENABLED && SCORE_BROADCAST_INTERVAL > 0) {
@@ -193,8 +198,6 @@ public class WarEvent {
                         scoreBroadcastCounter = SCORE_BROADCAST_INTERVAL;
                     }
                 }
-
-                TIMELEFT--;
             }
             // ending event
             if (TIMELEFT <= 0 || !isStarting()) {
@@ -234,8 +237,11 @@ public class WarEvent {
     public void endEvent(boolean sendMessage, boolean playSound, boolean reward) {
         if (!isStarting()) return;
 
-        // set event time left to zero
+        // set event time left to zero and mark as stopped immediately so that any
+        // still-pending runAtEntity createBossBar callbacks see isStarting() == false
+        // and call removeBossBar on the correct thread instead of re-rendering the bar
         TIMELEFT = 0;
+        STARTING = false;
 
         if (wrappedTask != null) if (!wrappedTask.isCancelled()) wrappedTask.cancel();
 
@@ -348,7 +354,6 @@ public class WarEvent {
                 }
             }
         }
-        STARTING = false;
 
         // clear war data after each event
         playerDamagesCaused.clear();
