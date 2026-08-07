@@ -66,8 +66,13 @@ public class FundWithdraw extends SubjectManager {
             return false;
         }
 
+        net.milkbowl.vault.economy.EconomyResponse depositResponse = economy.depositPlayer(player, amount);
+        if (!depositResponse.transactionSuccess()) {
+            MessageUtil.log("&cVault deposit failed for player " + playerName + ": " + depositResponse.errorMessage);
+            MessageUtil.sendMessage(player, Messages.FUND_VAULT_NOT_FOUND);
+            return false;
+        }
         clanData.setFund(clanData.getFund() - amount);
-        economy.depositPlayer(player, amount);
         PluginDataManager.saveClanDatabaseToStorage(clanData.getName(), clanData);
 
         MessageUtil.sendMessage(player, Messages.FUND_WITHDRAW_SUCCESS

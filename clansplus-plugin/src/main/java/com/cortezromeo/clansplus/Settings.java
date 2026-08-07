@@ -139,13 +139,18 @@ public class Settings {
         CLAN_SETTINGS_MESSAGES_SETTINGS_ON_JOIN_CLAN_BROADCAST_ENABLED = configuration.getBoolean("clan-settings.on-join.clan-broadcast.enabled");
         CLAN_SETTINGS_MESSAGES_SETTINGS_ON_JOIN_CLAN_BROADCAST_DELAY = configuration.getLong("clan-settings.on-join.clan-broadcast.delay");
         if (!CLAN_SETTING_SKILL_DEFAULT.isEmpty()) CLAN_SETTING_SKILL_DEFAULT.clear();
-        for (String skillIDString : configuration.getConfigurationSection("clan-settings.creating-clan-settings.skill-level-default").getKeys(false)) {
-            try {
-                int skillID = Integer.parseInt(skillIDString);
-                CLAN_SETTING_SKILL_DEFAULT.put(skillID, configuration.getInt("clan-settings.creating-clan-settings.skill-level-default." + skillID));
-            } catch (Exception exception) {
-                exception.printStackTrace();
+        org.bukkit.configuration.ConfigurationSection skillDefaultSection = configuration.getConfigurationSection("clan-settings.creating-clan-settings.skill-level-default");
+        if (skillDefaultSection != null) {
+            for (String skillIDString : skillDefaultSection.getKeys(false)) {
+                try {
+                    int skillID = Integer.parseInt(skillIDString);
+                    CLAN_SETTING_SKILL_DEFAULT.put(skillID, configuration.getInt("clan-settings.creating-clan-settings.skill-level-default." + skillID));
+                } catch (Exception exception) {
+                    MessageUtil.log("&eWarning: Invalid skill-level-default key '" + skillIDString + "' in config.yml — must be a number. Skipping.");
+                }
             }
+        } else {
+            MessageUtil.log("&eWarning: 'clan-settings.creating-clan-settings.skill-level-default' section missing in config.yml. Skill defaults will be empty.");
         }
         CLAN_SETTING_TIME_TO_ACCEPT = configuration.getInt("clan-settings.invite-settings.time-to-accept");
         if (!CLAN_SETTING_PROHIBITED_NAME.isEmpty()) CLAN_SETTING_PROHIBITED_NAME.clear();
@@ -157,8 +162,16 @@ public class Settings {
         CLAN_SETTING_CUSTOM_NAME_MINIMUM_LENGTH = configuration.getInt("clan-settings.clan-name-settings.minimum-length.clan-custom-name");
         CLAN_SETTING_CUSTOM_NAME_MAXIMUM_LENGTH = configuration.getInt("clan-settings.clan-name-settings.maximum-length.clan-custom-name");
         if (!CLAN_SETTING_PERMISSION_DEFAULT.isEmpty()) CLAN_SETTING_PERMISSION_DEFAULT.clear();
-        for (Subject subject : Subject.values())
-            CLAN_SETTING_PERMISSION_DEFAULT.put(subject, Rank.valueOf(configuration.getString("clan-settings.creating-clan-settings.permission-default." + subject)));
+        for (Subject subject : Subject.values()) {
+            String rankString = configuration.getString("clan-settings.creating-clan-settings.permission-default." + subject);
+            try {
+                if (rankString == null || rankString.isEmpty()) throw new IllegalArgumentException("null or empty");
+                CLAN_SETTING_PERMISSION_DEFAULT.put(subject, Rank.valueOf(rankString.toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                MessageUtil.log("&eWarning: Invalid or missing permission-default for subject '" + subject + "' (value: '" + rankString + "'). Falling back to MEMBER.");
+                CLAN_SETTING_PERMISSION_DEFAULT.put(subject, Rank.MEMBER);
+            }
+        }
         CLAN_SETTINGS_MAX_STORAGE_DEFAULT = configuration.getInt("clan-settings.creating-clan-settings.max-storage-default");
         CLAN_SETTINGS_CREATION_BROADCAST = configuration.getStringList("clan-settings.creating-clan-settings.creation-broadcast");
         CLAN_SETTING_PERMISSION_DEFAULT_FORCED = configuration.getBoolean("clan-settings.permission-default-forced");

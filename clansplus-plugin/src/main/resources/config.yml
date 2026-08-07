@@ -218,6 +218,13 @@ storage-settings:
   # Max storage for player to upgrade or utilize.
   # Any storage numbers exceed the number below won't be able to use or upgrade.
   max-storage: 30
+  # Items that cannot be placed into clan storage. Use Bukkit material names (e.g. BEDROCK, TNT).
+  # Leave empty to allow all items.
+  black-list-material:
+    - BEDROCK
+    - COMMAND_BLOCK
+    - CHAIN_COMMAND_BLOCK
+    - REPEATING_COMMAND_BLOCK
 
 # Custom head supports
 # minecraft-heads.com supports ClansPLus with their various custom heads.

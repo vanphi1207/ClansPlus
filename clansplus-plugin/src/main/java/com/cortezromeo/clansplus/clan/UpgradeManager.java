@@ -16,7 +16,17 @@ public class UpgradeManager {
 
     public static CurrencyType getSkillCurrencyType(PluginSkill pluginSkill) {
         FileConfiguration upgradeFilConfig = UpgradeFile.get();
-        return CurrencyType.valueOf(upgradeFilConfig.getString("upgrade.plugin-skills." + pluginSkill.toString().toLowerCase() + ".currency-type").toUpperCase());
+        String raw = upgradeFilConfig.getString("upgrade.plugin-skills." + pluginSkill.toString().toLowerCase() + ".currency-type");
+        if (raw == null || raw.isEmpty()) {
+            MessageUtil.log("&eWarning: currency-type missing for skill '" + pluginSkill + "' in upgrade.yml. Falling back to WARPOINT.");
+            return CurrencyType.WARPOINT;
+        }
+        try {
+            return CurrencyType.valueOf(raw.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            MessageUtil.log("&eWarning: Invalid currency-type '" + raw + "' for skill '" + pluginSkill + "' in upgrade.yml. Falling back to WARPOINT.");
+            return CurrencyType.WARPOINT;
+        }
     }
 
     public static long getSkillCost(PluginSkill pluginSkill, int level) {
@@ -46,7 +56,14 @@ public class UpgradeManager {
                 return false;
             }
             if (ClansPlus.support.getVault().getBalance(player) >= value) {
-                if (take) ClansPlus.support.getVault().withdrawPlayer(player, value);
+                if (take) {
+                    net.milkbowl.vault.economy.EconomyResponse response = ClansPlus.support.getVault().withdrawPlayer(player, value);
+                    if (!response.transactionSuccess()) {
+                        MessageUtil.throwErrorMessage("VAULT WITHDRAW FAILED FOR PLAYER " + player.getName() + ": " + response.errorMessage);
+                        player.sendMessage("Error: Payment could not be processed. Contact the server admin.");
+                        return false;
+                    }
+                }
                 return true;
             }
         }
@@ -57,7 +74,14 @@ public class UpgradeManager {
                 return false;
             }
             if (ClansPlus.support.getPlayerPointsAPI().look(player.getUniqueId()) >= value) {
-                if (take) ClansPlus.support.getPlayerPointsAPI().take(player.getUniqueId(), (int) value);
+                if (take) {
+                    boolean success = ClansPlus.support.getPlayerPointsAPI().take(player.getUniqueId(), (int) value);
+                    if (!success) {
+                        MessageUtil.throwErrorMessage("PLAYERPOINTS TAKE FAILED FOR PLAYER " + player.getName());
+                        player.sendMessage("Error: Payment could not be processed. Contact the server admin.");
+                        return false;
+                    }
+                }
                 return true;
             }
         }
