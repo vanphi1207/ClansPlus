@@ -15,10 +15,18 @@ public final class DialogSupport {
     }
 
     public static boolean shouldUseDialog(Player player, String menuKey) {
+        return isEnabled(player, "ui.dialog.menus." + menuKey);
+    }
+
+    public static boolean shouldUseTextInput(Player player) {
+        return isEnabled(player, "ui.dialog.text-input");
+    }
+
+    private static boolean isEnabled(Player player, String path) {
         var config = ClansPlus.plugin.getConfig();
         return AVAILABLE
                 && config.getBoolean("ui.dialog.enabled")
-                && config.getBoolean("ui.dialog.menus." + menuKey)
+                && config.getBoolean(path)
                 && !isBedrock(player.getUniqueId());
     }
 

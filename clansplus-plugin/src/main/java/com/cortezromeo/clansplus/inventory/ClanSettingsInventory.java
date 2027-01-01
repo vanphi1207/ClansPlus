@@ -79,19 +79,25 @@ public class ClanSettingsInventory extends ClanPlusInventoryBase {
         if (itemCustomData.equals("setCustomName")) {
             if (ClanManager.isPlayerRankSatisfied(getOwner().getName(), playerClanData.getSubjectPermission().get(Subject.SETCUSTOMNAME))) {
                 getOwner().closeInventory();
-                if (!ChatListenerHandler.setCustomName.contains(getOwner()))
-                    ChatListenerHandler.setCustomName.add(getOwner());
-                MessageUtil.sendMessage(getOwner(), Messages.USING_CHAT_BOX_SET_CUSTOM_NAME.replace("%seconds%", String.valueOf(Settings.CHAT_SETTING_TIME_OUT)));
-                MessageUtil.sendMessage(getOwner(), Messages.USING_CHAT_BOX_CANCEL_USING_CHAT_BOX.replace("%word%", Settings.CHAT_SETTING_STOP_USING_CHAT_WORD));
+                if (!TextInput.open(getOwner(), Messages.DIALOG_SET_CUSTOM_NAME, playerClanData.getCustomName(),
+                        ChatListenerHandler.setCustomName, this::open)) {
+                    if (!ChatListenerHandler.setCustomName.contains(getOwner()))
+                        ChatListenerHandler.setCustomName.add(getOwner());
+                    MessageUtil.sendMessage(getOwner(), Messages.USING_CHAT_BOX_SET_CUSTOM_NAME.replace("%seconds%", String.valueOf(Settings.CHAT_SETTING_TIME_OUT)));
+                    MessageUtil.sendMessage(getOwner(), Messages.USING_CHAT_BOX_CANCEL_USING_CHAT_BOX.replace("%word%", Settings.CHAT_SETTING_STOP_USING_CHAT_WORD));
+                }
             }
         }
         if (itemCustomData.equals("setMessage")) {
             if (ClanManager.isPlayerRankSatisfied(getOwner().getName(), playerClanData.getSubjectPermission().get(Subject.SETMESSAGE))) {
                 getOwner().closeInventory();
-                if (!ChatListenerHandler.setMessage.contains(getOwner()))
-                    ChatListenerHandler.setMessage.add(getOwner());
-                MessageUtil.sendMessage(getOwner(), Messages.USING_CHAT_BOX_SET_MESSAGE.replace("%seconds%", String.valueOf(Settings.CHAT_SETTING_TIME_OUT)));
-                MessageUtil.sendMessage(getOwner(), Messages.USING_CHAT_BOX_CANCEL_USING_CHAT_BOX.replace("%word%", Settings.CHAT_SETTING_STOP_USING_CHAT_WORD));
+                if (!TextInput.open(getOwner(), Messages.DIALOG_SET_MESSAGE, playerClanData.getMessage(),
+                        ChatListenerHandler.setMessage, this::open)) {
+                    if (!ChatListenerHandler.setMessage.contains(getOwner()))
+                        ChatListenerHandler.setMessage.add(getOwner());
+                    MessageUtil.sendMessage(getOwner(), Messages.USING_CHAT_BOX_SET_MESSAGE.replace("%seconds%", String.valueOf(Settings.CHAT_SETTING_TIME_OUT)));
+                    MessageUtil.sendMessage(getOwner(), Messages.USING_CHAT_BOX_CANCEL_USING_CHAT_BOX.replace("%word%", Settings.CHAT_SETTING_STOP_USING_CHAT_WORD));
+                }
             }
         }
         if (itemCustomData.equals("setSpawn"))

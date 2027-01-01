@@ -99,19 +99,27 @@ final class DialogMenuRenderer {
     }
 
     private static void askSearch(PaginatedInventory menu) {
-        Player player = menu.getOwner();
-        DialogInput input = DialogInput.text("query", LEGACY.deserialize(color(Messages.DIALOG_SEARCH_LABEL)))
-                .initial(menu.getSearch() == null ? "" : menu.getSearch())
-                .maxLength(64)
-                .build();
-        ActionButton submit = button(player, LEGACY.deserialize(color(Messages.DIALOG_SUBMIT)), null, view -> {
-            String query = view.getText("query");
-            menu.setSearch(query == null || query.isBlank() ? null : query.trim());
+        askText(menu.getOwner(), color(Messages.DIALOG_SEARCH_LABEL), menu.getSearch(), query -> {
+            menu.setSearch(query.isBlank() ? null : query.trim());
             menu.setPage(0);
             menu.open();
+        }, menu::open);
+    }
+
+    static void askText(Player player, String title, String initial, Consumer<String> onSubmit, Runnable onCancel) {
+        Component heading = LEGACY.deserialize(title);
+        String value = initial == null ? "" : initial;
+        DialogInput input = DialogInput.text("text", heading)
+                .labelVisible(false)
+                .initial(value)
+                .maxLength(Math.max(256, value.length()))
+                .build();
+        ActionButton submit = button(player, LEGACY.deserialize(color(Messages.DIALOG_SUBMIT)), null, view -> {
+            String text = view.getText("text");
+            onSubmit.accept(text == null ? "" : text);
         });
-        ActionButton cancel = button(player, LEGACY.deserialize(color(Messages.DIALOG_CLOSE)), null, view -> menu.open());
-        open(player, title(menu), List.of(), List.of(input), DialogType.confirmation(submit, cancel));
+        ActionButton cancel = button(player, LEGACY.deserialize(color(Messages.DIALOG_CLOSE)), null, view -> onCancel.run());
+        open(player, heading, List.of(), List.of(input), DialogType.confirmation(submit, cancel));
     }
 
     private static ActionButton button(Player owner, Component label, Component tooltip, Consumer<DialogResponseView> action) {

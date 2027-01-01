@@ -114,6 +114,9 @@ public class Messages {
     public static String STORAGE_LOCKED;
     public static String STORAGE_CORRUPTED;
     public static String DIALOG_CLOSE;
+    public static String DIALOG_CREATE_CLAN;
+    public static String DIALOG_SET_CUSTOM_NAME;
+    public static String DIALOG_SET_MESSAGE;
     public static String DIALOG_SUBMIT;
     public static String DIALOG_SEARCH_LABEL;
     public static String DIALOG_PRIMARY_ACTION;
@@ -289,6 +292,9 @@ public class Messages {
         INVALID_NUMBER = fileConfiguration.getString("messages.invalid-number");
         STORAGE_LOCKED = fileConfiguration.getString("messages.storage-locked");
         STORAGE_CORRUPTED = fileConfiguration.getString("messages.storage-corrupted");
+        DIALOG_CREATE_CLAN = fileConfiguration.getString("messages.dialog-create-clan");
+        DIALOG_SET_CUSTOM_NAME = fileConfiguration.getString("messages.dialog-set-custom-name");
+        DIALOG_SET_MESSAGE = fileConfiguration.getString("messages.dialog-set-message");
         DIALOG_CLOSE = fileConfiguration.getString("messages.dialog-close");
         DIALOG_SUBMIT = fileConfiguration.getString("messages.dialog-submit");
         DIALOG_SEARCH_LABEL = fileConfiguration.getString("messages.dialog-search-label");

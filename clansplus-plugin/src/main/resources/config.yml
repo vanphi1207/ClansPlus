@@ -306,6 +306,8 @@ clan-fund:
 ui:
   dialog:
     enabled: false
+    # use an input box instead of typing in chat (create clan, custom name, clan message)
+    text-input: true
     menus:
       add-ally-list: true
       add-member-list: true

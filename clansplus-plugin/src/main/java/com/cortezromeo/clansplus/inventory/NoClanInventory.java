@@ -57,10 +57,13 @@ public class NoClanInventory extends ClanPlusInventoryBase {
             getOwner().closeInventory();
         if (itemCustomData.equals("createNewClan")) {
             getOwner().closeInventory();
-            if (!ChatListenerHandler.createClan.contains(getOwner()))
-                ChatListenerHandler.createClan.add(getOwner());
-            MessageUtil.sendMessage(getOwner(), Messages.USING_CHAT_BOX_CREATE_CLAN.replace("%seconds%", String.valueOf(Settings.CHAT_SETTING_TIME_OUT)));
-            MessageUtil.sendMessage(getOwner(), Messages.USING_CHAT_BOX_CANCEL_USING_CHAT_BOX.replace("%word%", Settings.CHAT_SETTING_STOP_USING_CHAT_WORD));
+            if (!TextInput.open(getOwner(), Messages.DIALOG_CREATE_CLAN, null,
+                    ChatListenerHandler.createClan, this::open)) {
+                if (!ChatListenerHandler.createClan.contains(getOwner()))
+                    ChatListenerHandler.createClan.add(getOwner());
+                MessageUtil.sendMessage(getOwner(), Messages.USING_CHAT_BOX_CREATE_CLAN.replace("%seconds%", String.valueOf(Settings.CHAT_SETTING_TIME_OUT)));
+                MessageUtil.sendMessage(getOwner(), Messages.USING_CHAT_BOX_CANCEL_USING_CHAT_BOX.replace("%word%", Settings.CHAT_SETTING_STOP_USING_CHAT_WORD));
+            }
         }
         if (itemCustomData.equals("clanList"))
             new ClanListInventory(getOwner()).open();
