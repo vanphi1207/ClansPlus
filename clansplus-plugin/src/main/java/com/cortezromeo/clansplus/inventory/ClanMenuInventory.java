@@ -1,5 +1,6 @@
 package com.cortezromeo.clansplus.inventory;
 
+import com.cortezromeo.clansplus.storage.SpawnPoint;
 import com.cortezromeo.clansplus.ClansPlus;
 import com.cortezromeo.clansplus.Settings;
 import com.cortezromeo.clansplus.api.enums.ItemType;
@@ -208,7 +209,7 @@ public class ClanMenuInventory extends ClanPlusInventoryBase {
                     lore = lore.replace("%x%", String.valueOf((int) clanData.getSpawnPoint().getX()));
                     lore = lore.replace("%y%", String.valueOf((int) clanData.getSpawnPoint().getY()));
                     lore = lore.replace("%z%", String.valueOf((int) clanData.getSpawnPoint().getZ()));
-                    lore = lore.replace("%worldName%", clanData.getSpawnPoint().getWorld().getName());
+                    lore = lore.replace("%worldName%", SpawnPoint.worldNameOf(clanData.getSpawnPoint()));
                 }
                 spawnItemLore.add(lore);
             }

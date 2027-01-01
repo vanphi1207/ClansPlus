@@ -291,7 +291,7 @@ public class PluginDataH2Storage implements PluginStorage {
                 clanData.setMembers(gson.fromJson(resultSet.getString("MEMBERS"), new TypeToken<List<String>>() {
                 }.getType()));
                 if (resultSet.getString("SPAWNPOINTWORLD") != null)
-                    clanData.setSpawnPoint(new Location(Bukkit.getWorld(resultSet.getString("SPAWNPOINTWORLD")), resultSet.getDouble("SPAWNPOINTX"), resultSet.getDouble("SPAWNPOINTY"), resultSet.getDouble("SPAWNPOINTZ")));
+                    clanData.setSpawnPoint(new SpawnPoint(resultSet.getString("SPAWNPOINTWORLD"), resultSet.getDouble("SPAWNPOINTX"), resultSet.getDouble("SPAWNPOINTY"), resultSet.getDouble("SPAWNPOINTZ")));
                 clanData.setAllies(gson.fromJson(resultSet.getString("ALLIES"), new TypeToken<List<String>>() {
                 }.getType()));
                 clanData.setSkillLevel(gson.fromJson(resultSet.getString("SKILLLEVEL"), new TypeToken<HashMap<Integer, Integer>>() {
@@ -308,19 +308,24 @@ public class PluginDataH2Storage implements PluginStorage {
                 if (inventoryBase64 != null) {
                     for (int storageNumber : inventoryBase64.keySet()) {
                         Map<Integer, String> inventoryHashMap = inventoryBase64.get(storageNumber);
-                        ClanStorageInventory clanStorageInventory = new ClanStorageInventory(storageNumber);
-                        clanStorageInventory.setClanName(clanName);
-                        Inventory newInventory = clanStorageInventory.getInventory();
-                        for (int slotNumber : inventoryHashMap.keySet()) {
-                            ItemStack itemStack = StringUtil.stacksFromBase64(inventoryHashMap.get(slotNumber))[0];
-                            if (itemStack == null)
-                                continue;
-                            if (ClansPlus.nms.getCustomData(itemStack).equals("next") || ClansPlus.nms.getCustomData(itemStack).equals("previous") || ClansPlus.nms.getCustomData(itemStack).equals("noStorage"))
-                                continue;
+                        try {
+                            ClanStorageInventory clanStorageInventory = new ClanStorageInventory(storageNumber);
+                            clanStorageInventory.setClanName(clanName);
+                            Inventory newInventory = clanStorageInventory.getInventory();
+                            for (int slotNumber : inventoryHashMap.keySet()) {
+                                ItemStack itemStack = StringUtil.stacksFromBase64(inventoryHashMap.get(slotNumber))[0];
+                                if (itemStack == null)
+                                    continue;
+                                String customData = ClansPlus.nms.getCustomData(itemStack);
+                                if ("next".equals(customData) || "previous".equals(customData) || "noStorage".equals(customData))
+                                    continue;
 
-                            newInventory.setItem(slotNumber, itemStack);
+                                newInventory.setItem(slotNumber, itemStack);
+                            }
+                            storage.put(storageNumber, newInventory);
+                        } catch (Exception exception) {
+                            StorageGuard.lock(clanName, storageNumber, inventoryHashMap, exception);
                         }
-                        storage.put(storageNumber, newInventory);
                     }
                 }
                 clanData.setStorageHashMap(storage);
@@ -338,6 +343,7 @@ public class PluginDataH2Storage implements PluginStorage {
                 }
             }
         } catch (Exception exception) {
+            StorageGuard.markUnsafe(clanName);
             exception.printStackTrace();
         }
         return clanData;
@@ -375,6 +381,9 @@ public class PluginDataH2Storage implements PluginStorage {
 
     @Override
     public void saveClanData(String clanName, IClanData clanData) {
+        if (StorageGuard.isUnsafe(clanName))
+            return;
+
         if (!isClanDataExisted(clanName))
             initClanData(clanName);
 
@@ -422,7 +431,7 @@ public class PluginDataH2Storage implements PluginStorage {
             preparedStatement.setString(11, clanData.getIconValue());
             preparedStatement.setString(12, gson.toJson(clanData.getMembers()));
             if (clanData.getSpawnPoint() != null) {
-                preparedStatement.setString(13, clanData.getSpawnPoint().getWorld().getName());
+                preparedStatement.setString(13, SpawnPoint.worldNameOf(clanData.getSpawnPoint()));
                 preparedStatement.setDouble(14, clanData.getSpawnPoint().getX());
                 preparedStatement.setDouble(15, clanData.getSpawnPoint().getY());
                 preparedStatement.setDouble(16, clanData.getSpawnPoint().getZ());
@@ -463,6 +472,7 @@ public class PluginDataH2Storage implements PluginStorage {
                 }
             }
 
+            clanInventoryBase64Converted.putAll(StorageGuard.getLocked(clanName));
             preparedStatement.setString(23, gson.toJson(clanInventoryBase64Converted));
             preparedStatement.setInt(24, clanData.getMaxStorage());
             preparedStatement.setDouble(25, clanData.getFund());

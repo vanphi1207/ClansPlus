@@ -1,5 +1,7 @@
 package com.cortezromeo.clansplus.storage;
 
+import org.bukkit.configuration.ConfigurationSection;
+import java.util.Map;
 import com.cortezromeo.clansplus.ClansPlus;
 import com.cortezromeo.clansplus.Settings;
 import com.cortezromeo.clansplus.api.enums.ItemType;
@@ -144,7 +146,7 @@ public class PluginDataYAMLStorage implements PluginStorage {
 
         String spawnWorld = storage.getString("data.spawn.world");
         if (spawnWorld != null) {
-            Location location = new Location(Bukkit.getWorld(spawnWorld), storage.getDouble("data.spawn.x"), storage.getDouble("data.spawn.y"), storage.getDouble("data.spawn.z"));
+            Location location = new SpawnPoint(spawnWorld, storage.getDouble("data.spawn.x"), storage.getDouble("data.spawn.y"), storage.getDouble("data.spawn.z"));
             clanData.setSpawnPoint(location);
         }
 
@@ -186,21 +188,29 @@ public class PluginDataYAMLStorage implements PluginStorage {
         HashMap<Integer, Inventory> clanStorage = new HashMap<>();
         if (storage.getConfigurationSection("data.storage") != null) {
             for (String storageNumber : storage.getConfigurationSection("data.storage").getKeys(false)) {
-                ClanStorageInventory clanStorageInventory = new ClanStorageInventory(Integer.parseInt(storageNumber));
-                clanStorageInventory.setClanName(clanName);
-                Inventory specificInventory = clanStorageInventory.getInventory();
+                Map<Integer, String> rawItems = new HashMap<>();
+                try {
+                    ConfigurationSection section = storage.getConfigurationSection("data.storage." + storageNumber);
+                    for (String slotNumber : section.getKeys(false))
+                        rawItems.put(Integer.parseInt(slotNumber), section.getString(slotNumber));
 
-                for (String slotNumber : storage.getConfigurationSection("data.storage." + storageNumber).getKeys(false)) {
-                    try {
-                        ItemStack itemStack = StringUtil.stacksFromBase64(storage.getString("data.storage." + storageNumber + "." + slotNumber))[0];
-                        if (ClansPlus.nms.getCustomData(itemStack).equals("next") || ClansPlus.nms.getCustomData(itemStack).equals("previous") || ClansPlus.nms.getCustomData(itemStack).equals("noStorage"))
+                    ClanStorageInventory clanStorageInventory = new ClanStorageInventory(Integer.parseInt(storageNumber));
+                    clanStorageInventory.setClanName(clanName);
+                    Inventory specificInventory = clanStorageInventory.getInventory();
+
+                    for (Map.Entry<Integer, String> entry : rawItems.entrySet()) {
+                        ItemStack itemStack = StringUtil.stacksFromBase64(entry.getValue())[0];
+                        if (itemStack == null)
                             continue;
-                        specificInventory.setItem(Integer.parseInt(slotNumber), itemStack);
-                    } catch (Exception exception) {
-                        exception.printStackTrace();
+                        String customData = ClansPlus.nms.getCustomData(itemStack);
+                        if ("next".equals(customData) || "previous".equals(customData) || "noStorage".equals(customData))
+                            continue;
+                        specificInventory.setItem(entry.getKey(), itemStack);
                     }
+                    clanStorage.put(Integer.parseInt(storageNumber), specificInventory);
+                } catch (Exception exception) {
+                    StorageGuard.lock(clanName, Integer.parseInt(storageNumber), rawItems, exception);
                 }
-                clanStorage.put(Integer.parseInt(storageNumber), specificInventory);
             }
         }
         clanData.setStorageHashMap(clanStorage);
@@ -229,7 +239,7 @@ public class PluginDataYAMLStorage implements PluginStorage {
         storage.set("data.icon.type", clanData.getIconType().toString().toUpperCase());
         storage.set("data.icon.value", clanData.getIconValue());
         if (clanData.getSpawnPoint() != null) {
-            storage.set("data.spawn.world", clanData.getSpawnPoint().getWorld().getName());
+            storage.set("data.spawn.world", SpawnPoint.worldNameOf(clanData.getSpawnPoint()));
             storage.set("data.spawn.x", clanData.getSpawnPoint().getX());
             storage.set("data.spawn.y", clanData.getSpawnPoint().getY());
             storage.set("data.spawn.z", clanData.getSpawnPoint().getZ());
@@ -247,6 +257,10 @@ public class PluginDataYAMLStorage implements PluginStorage {
         storage.set("data.missed-fee-count", clanData.getMissedFeeCount());
         if (storage.get("data.inventory") != null)
             storage.set("data.inventory", null);
+
+        // write locked storages back as they were (needed when transferring between database types)
+        StorageGuard.getLocked(clanName).forEach((number, items) ->
+                items.forEach((slot, raw) -> storage.set("data.storage." + number + "." + slot, raw)));
 
         if (!clanData.getStorageHashMap().isEmpty()) {
             for (int storageNumber : clanData.getStorageHashMap().keySet()) {

@@ -1,5 +1,7 @@
 package com.cortezromeo.clansplus.listener;
 
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.inventory.Inventory;
 import com.cortezromeo.clansplus.ClansPlus;
 import com.cortezromeo.clansplus.inventory.ClanPlusInventoryBase;
 import com.cortezromeo.clansplus.inventory.ClanPlusStorageInventoryBase;
@@ -14,6 +16,14 @@ public class InventoryClickListener implements Listener {
 
     public InventoryClickListener() {
         Bukkit.getPluginManager().registerEvents(this, ClansPlus.plugin);
+    }
+
+    @EventHandler
+    public void onDrag(InventoryDragEvent event) {
+        Inventory top = event.getInventory();
+        if (top.getHolder() instanceof ClanPlusInventoryBase
+                && event.getRawSlots().stream().anyMatch(slot -> slot < top.getSize()))
+            event.setCancelled(true);
     }
 
     @EventHandler

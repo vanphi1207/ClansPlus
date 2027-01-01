@@ -166,6 +166,7 @@ messages:
   invalid-location: '%prefix%&#d12f1d&l| &fKhông thể làm điều đó ở đây! Hãy tìm một vị trí tốt hơn.'
   invalid-number: '%prefix%&#d12f1d&l| &fVui lòng nhập số hợp lệ!'
   storage-locked: '%prefix%&#d12f1d&l| &fBang hội của bạn chưa mở khóa kho đồ #%storageNumber%&f!'
+  storage-corrupted: '%prefix%&#d12f1d&l| &fKho đồ #%storageNumber% bị lỗi dữ liệu và đã bị khóa. Vui lòng báo quản trị viên.'
   storage-number-exceed-limit: '%prefix%&#d12f1d&l| &fKhông thể mở kho đồ có số lớn hơn %maxStorageNumber%&f.'
   using-chat-box:
     clan-chat: '&r%formatClanName% &eCHAT &f&l| &r%rank% &f%player%&f: %message%'

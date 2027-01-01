@@ -1,5 +1,7 @@
 package com.cortezromeo.clansplus;
 
+import java.util.Map;
+import java.util.NavigableMap;
 import com.cortezromeo.clansplus.api.enums.DatabaseType;
 import com.cortezromeo.clansplus.api.enums.Rank;
 import com.cortezromeo.clansplus.api.storage.IClanData;
@@ -17,12 +19,12 @@ public class API implements com.cortezromeo.clansplus.api.ClanPlus {
 
     private final PluginDataManagerUtil getPluginDataManager = new PluginDataManagerUtil() {
         @Override
-        public HashMap<String, IPlayerData> getPlayerDatabase() {
+        public Map<String, IPlayerData> getPlayerDatabase() {
             return PluginDataManager.getPlayerDatabase();
         }
 
         @Override
-        public TreeMap<String, IClanData> getClanDatabase() {
+        public NavigableMap<String, IClanData> getClanDatabase() {
             return PluginDataManager.getClanDatabase();
         }
 

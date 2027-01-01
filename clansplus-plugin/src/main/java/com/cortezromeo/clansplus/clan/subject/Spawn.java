@@ -42,7 +42,7 @@ public class Spawn extends SubjectManager {
 
         IClanData playerClanData = getPlayerClanData();
 
-        if (playerClanData.getSpawnPoint() == null) {
+        if (playerClanData.getSpawnPoint() == null || playerClanData.getSpawnPoint().getWorld() == null) {
             MessageUtil.sendMessage(player, Messages.UNKNOWN_SPAWN_POINT);
             return false;
         }

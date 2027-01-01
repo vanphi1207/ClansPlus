@@ -1,5 +1,7 @@
 package com.cortezromeo.clansplus.task;
 
+import java.time.Instant;
+import com.cortezromeo.clansplus.util.ScheduleUtil;
 import com.cortezromeo.clansplus.ClansPlus;
 import com.cortezromeo.clansplus.Settings;
 import com.cortezromeo.clansplus.api.storage.IClanData;
@@ -7,18 +9,17 @@ import com.cortezromeo.clansplus.clan.ClanManager;
 import com.cortezromeo.clansplus.language.Messages;
 import com.cortezromeo.clansplus.storage.PluginDataManager;
 import com.cortezromeo.clansplus.util.MessageUtil;
-import com.cortezromeo.clansplus.util.TimeUtil;
 import com.tcoded.folialib.wrapper.task.WrappedTask;
 import org.bukkit.Bukkit;
 
-import java.text.DateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 public class FundTask implements Runnable {
 
     private WrappedTask fundTask;
+
+    private Instant lastCheck = Instant.now();
 
     public FundTask() {
         this.fundTask = ClansPlus.support.getFoliaLib().getScheduler().runTimer(this, 1, 20L);
@@ -26,14 +27,14 @@ public class FundTask implements Runnable {
 
     @Override
     public void run() {
+        Instant now = Instant.now();
+        Instant previous = lastCheck;
+        lastCheck = now;
+
         if (!Settings.CLAN_FUND_ENABLED) return;
         if (!Settings.CLAN_FUND_DAILY_FEE_ENABLED) return;
 
-        Date date = new Date();
-        DateFormat dateFormat = TimeUtil.getDateFormat("HH:mm:ss");
-        String strDate = dateFormat.format(date);
-
-        if (!strDate.equals(Settings.CLAN_FUND_DAILY_FEE_TIME)) return;
+        if (!ScheduleUtil.isDue(Settings.CLAN_FUND_DAILY_FEE_TIME, previous, now, Settings.TIME_ZONE.toZoneId())) return;
 
         List<String> clanNames = new ArrayList<>(PluginDataManager.getClanDatabase().keySet());
 

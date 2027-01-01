@@ -112,6 +112,7 @@ public class Messages {
     public static String INVALID_LOCATION;
     public static String INVALID_NUMBER;
     public static String STORAGE_LOCKED;
+    public static String STORAGE_CORRUPTED;
     public static String STORAGE_NUMBER_EXCEED_LIMIT;
     public static String USING_CHAT_BOX_CLAN_CHAT;
     public static String USING_CHAT_BOX_CREATE_CLAN;
@@ -282,6 +283,7 @@ public class Messages {
         INVALID_LOCATION = fileConfiguration.getString("messages.invalid-location");
         INVALID_NUMBER = fileConfiguration.getString("messages.invalid-number");
         STORAGE_LOCKED = fileConfiguration.getString("messages.storage-locked");
+        STORAGE_CORRUPTED = fileConfiguration.getString("messages.storage-corrupted");
         STORAGE_NUMBER_EXCEED_LIMIT = fileConfiguration.getString("messages.storage-number-exceed-limit");
         USING_CHAT_BOX_CLAN_CHAT = fileConfiguration.getString("messages.using-chat-box.clan-chat");
         USING_CHAT_BOX_CREATE_CLAN = fileConfiguration.getString("messages.using-chat-box.create-clan");

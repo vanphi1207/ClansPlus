@@ -1,5 +1,7 @@
 package com.cortezromeo.clansplus.api;
 
+import java.util.Map;
+import java.util.NavigableMap;
 import com.cortezromeo.clansplus.api.enums.DatabaseType;
 import com.cortezromeo.clansplus.api.enums.Rank;
 import com.cortezromeo.clansplus.api.storage.IClanData;
@@ -18,9 +20,9 @@ public interface ClanPlus {
     ClanManagerUtil getClanManager();
 
     interface PluginDataManagerUtil {
-        HashMap<String, IPlayerData> getPlayerDatabase();
+        Map<String, IPlayerData> getPlayerDatabase();
 
-        TreeMap<String, IClanData> getClanDatabase();
+        NavigableMap<String, IClanData> getClanDatabase();
 
         IClanData getClanDatabase(String clanName);
 

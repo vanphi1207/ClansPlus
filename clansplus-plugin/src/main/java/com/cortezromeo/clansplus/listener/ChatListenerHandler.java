@@ -1,5 +1,6 @@
 package com.cortezromeo.clansplus.listener;
 
+import java.util.concurrent.CopyOnWriteArrayList;
 import com.cortezromeo.clansplus.Settings;
 import com.cortezromeo.clansplus.api.enums.Subject;
 import com.cortezromeo.clansplus.clan.ClanManager;
@@ -11,14 +12,13 @@ import com.cortezromeo.clansplus.language.Messages;
 import com.cortezromeo.clansplus.util.MessageUtil;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class ChatListenerHandler {
 
-    public static List<Player> createClan = new ArrayList<>();
-    public static List<Player> setCustomName = new ArrayList<>();
-    public static List<Player> setMessage = new ArrayList<>();
+    public static List<Player> createClan = new CopyOnWriteArrayList<>();
+    public static List<Player> setCustomName = new CopyOnWriteArrayList<>();
+    public static List<Player> setMessage = new CopyOnWriteArrayList<>();
 
     /*
     handle player chat

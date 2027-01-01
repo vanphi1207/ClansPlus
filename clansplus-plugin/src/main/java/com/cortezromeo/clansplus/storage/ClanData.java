@@ -49,7 +49,7 @@ public class ClanData implements IClanData {
         this.itemType = itemType;
         this.iconValue = iconValue;
         this.members = members;
-        this.spawnPoint = spawnPoint;
+        this.spawnPoint = SpawnPoint.of(spawnPoint);
         this.allies = allies;
         this.skillLevel = skillLevel;
         this.subjectPermission = subjectPermission;
@@ -187,7 +187,7 @@ public class ClanData implements IClanData {
 
     @Override
     public void setSpawnPoint(Location spawnPoint) {
-        this.spawnPoint = spawnPoint;
+        this.spawnPoint = SpawnPoint.of(spawnPoint);
     }
 
     @Override

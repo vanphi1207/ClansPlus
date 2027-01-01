@@ -1,5 +1,7 @@
 package com.cortezromeo.clansplus.storage;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentSkipListMap;
 import com.cortezromeo.clansplus.ClansPlus;
 import com.cortezromeo.clansplus.Settings;
 import com.cortezromeo.clansplus.api.enums.DatabaseType;
@@ -33,15 +35,15 @@ public class PluginDataManager {
 
     public static boolean fixClansOldData;
     public static boolean fixMembersOldData;
-    public static HashMap<String, IPlayerData> playerDatabase = new HashMap<>();
-    public static TreeMap<String, IClanData> clanDatabase = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+    public static Map<String, IPlayerData> playerDatabase = new ConcurrentHashMap<>();
+    public static NavigableMap<String, IClanData> clanDatabase = new ConcurrentSkipListMap<>(String.CASE_INSENSITIVE_ORDER);
     public static HashMap<CustomHeadCategory, List<CustomHeadData>> customHeadDatabase = new HashMap<>();
 
-    public static HashMap<String, IPlayerData> getPlayerDatabase() {
+    public static Map<String, IPlayerData> getPlayerDatabase() {
         return playerDatabase;
     }
 
-    public static TreeMap<String, IClanData> getClanDatabase() {
+    public static NavigableMap<String, IClanData> getClanDatabase() {
         return clanDatabase;
     }
 
@@ -60,7 +62,7 @@ public class PluginDataManager {
 
     public static IPlayerData getPlayerDatabase(String playerName) {
         IPlayerData playerData = playerDatabase.get(playerName);
-        if (playerData.getClan() != null) {
+        if (playerData != null && playerData.getClan() != null) {
             if (!clanDatabase.containsKey(playerData.getClan())) {
                 clearPlayerDatabase(playerName);
             }
@@ -150,6 +152,7 @@ public class PluginDataManager {
             clearPlayerDatabase(memberName);
 
         PluginDataManager.getClanDatabase().remove(clanName);
+        StorageGuard.forget(clanName);
         EventManager.getWarEvent().getClanScoreCollected().remove(clanName);
         return PluginDataStorage.deleteClanData(clanName);
     }

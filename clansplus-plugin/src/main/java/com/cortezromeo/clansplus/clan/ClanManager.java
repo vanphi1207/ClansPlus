@@ -1,5 +1,9 @@
 package com.cortezromeo.clansplus.clan;
 
+import com.cortezromeo.clansplus.storage.StorageGuard;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import com.cortezromeo.clansplus.ClansPlus;
 import com.cortezromeo.clansplus.Settings;
 import com.cortezromeo.clansplus.api.enums.Rank;
@@ -23,12 +27,12 @@ import java.util.List;
 public class ClanManager {
 
     // playerName, clanName
-    public static HashMap<String, String> beingInvitedPlayers = new HashMap<>();
+    public static Map<String, String> beingInvitedPlayers = new ConcurrentHashMap<>();
     // playerName, clanName
-    public static HashMap<String, String> managersFromOldData = new HashMap<>();
-    public static List<Player> playerUsingClanChat = new ArrayList<>();
-    public static List<Player> playerTogglingPvP = new ArrayList<>();
-    public static List<Player> playerUsingChatSpy = new ArrayList<>();
+    public static Map<String, String> managersFromOldData = new ConcurrentHashMap<>();
+    public static List<Player> playerUsingClanChat = new CopyOnWriteArrayList<>();
+    public static List<Player> playerTogglingPvP = new CopyOnWriteArrayList<>();
+    public static List<Player> playerUsingChatSpy = new CopyOnWriteArrayList<>();
     public static boolean consoleUsingChatSpy = true;
 
     public static boolean isClanExisted(String clanName) {
@@ -196,6 +200,11 @@ public class ClanManager {
 
         // to prevent open an invalid inventory number lower than 1
         if (storageNumber < 1) storageNumber = 1;
+
+        if (StorageGuard.isLocked(clanName, storageNumber)) {
+            MessageUtil.sendMessage(player, Messages.STORAGE_CORRUPTED.replace("%storageNumber%", String.valueOf(storageNumber)));
+            return;
+        }
 
         // create a new inventory if clan did not have this inventory beforfe
         if (clanData.getStorageHashMap().get(storageNumber) == null) {

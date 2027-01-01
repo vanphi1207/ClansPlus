@@ -166,6 +166,7 @@ messages:
   invalid-location: '%prefix%&#d12f1d&l| &fCannot do that here! Try to move to a better location.'
   invalid-number: '%prefix%&#d12f1d&l| &fPlease enter a valid number!'
   storage-locked: '%prefix%&#d12f1d&l| &fYour clan has not unlocked storage #%storageNumber% yet!'
+  storage-corrupted: '%prefix%&#d12f1d&l| &fStorage #%storageNumber% could not be loaded and is locked. Please contact an admin.'
   storage-number-exceed-limit: '%prefix%&#d12f1d&l| &fYou cannot open a storage that has its number higher than %maxStorageNumber%&f.'
   using-chat-box:
     clan-chat: '&r%formatClanName% &eCHAT &f&l| &r%rank% &f%player%&f: %message%'
