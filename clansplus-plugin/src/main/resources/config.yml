@@ -300,3 +300,37 @@ clan-fund:
     time: '00:00:00'
     # Number of consecutive missed payments before the clan is automatically disbanded.
     max-missed: 3
+
+# Dialog UI (Paper 1.21.7+). Older servers and Bedrock players keep the chest menus.
+# Clan storage always uses a chest because players need to move items.
+ui:
+  dialog:
+    enabled: false
+    menus:
+      add-ally-list: true
+      add-member-list: true
+      allies-menu: true
+      ally-invitation-confirm: true
+      ally-invitation-list: true
+      ally-list: true
+      clan-list: true
+      clan-menu: true
+      clan-settings: true
+      disband-confirmation: true
+      events-menu: true
+      leave-confirmation: true
+      manage-ally: true
+      manage-member: true
+      manage-member-rank: true
+      member-list: true
+      members-menu: true
+      no-clan: true
+      set-icon-custom-head-list: true
+      set-icon-material-list: true
+      set-icon-menu: true
+      set-permission: true
+      skills-menu: true
+      storage-list: true
+      upgrade-menu: true
+      upgrade-plugin-skill: true
+      view-clan-information: true

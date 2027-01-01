@@ -8,7 +8,6 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.SignChangeEvent;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
@@ -39,8 +38,7 @@ public abstract class PaginatedInventory extends ClanPlusInventoryBase {
     }
 
     @Override
-    public boolean handleMenu(InventoryClickEvent event) {
-        event.setCancelled(true);
+    public boolean handleMenu(MenuClick event) {
         if (event.getCurrentItem() == null)
             return false;
 

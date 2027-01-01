@@ -21,7 +21,6 @@ import com.cortezromeo.clansplus.util.MessageUtil;
 import com.cortezromeo.clansplus.util.StringUtil;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -67,7 +66,7 @@ public class UpgradePluginSkillInventory extends UpgradeSkillPaginatedInventory 
     }
 
     @Override
-    public boolean handleMenu(InventoryClickEvent event) {
+    public boolean handleMenu(MenuClick event) {
         if (!super.handleMenu(event))
             return false;
 
@@ -154,7 +153,7 @@ public class UpgradePluginSkillInventory extends UpgradeSkillPaginatedInventory 
 
     @Override
     public void setMenuItems() {
-        ClansPlus.support.getFoliaLib().getScheduler().runAsync(task -> {
+        populate(() -> {
             super.addPaginatedMenuItems(fileConfiguration);
             ItemStack backItem = ClansPlus.nms.addCustomData(ItemUtil.getItem(
                     ItemType.valueOf(fileConfiguration.getString("items.back.type").toUpperCase()),

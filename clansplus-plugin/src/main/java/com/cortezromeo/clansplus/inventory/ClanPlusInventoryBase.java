@@ -1,12 +1,13 @@
 package com.cortezromeo.clansplus.inventory;
 
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 import com.cortezromeo.clansplus.ClansPlus;
 import com.cortezromeo.clansplus.api.enums.ItemType;
 import com.cortezromeo.clansplus.util.ItemUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -17,6 +18,7 @@ public abstract class ClanPlusInventoryBase implements InventoryHolder {
 
     protected Inventory inventory;
     protected Player owner;
+    private CompletableFuture<Void> populating;
 
     public ClanPlusInventoryBase(Player owner) {
         this.owner = owner;
@@ -24,8 +26,31 @@ public abstract class ClanPlusInventoryBase implements InventoryHolder {
 
     public void open() {
         inventory = Bukkit.createInventory(this, getSlots(), getMenuName());
+        populating = CompletableFuture.completedFuture(null);
         this.setMenuItems();
-        getOwner().openInventory(inventory);
+        if (!DialogSupport.shouldUseDialog(getOwner(), getMenuKey())) {
+            getOwner().openInventory(inventory);
+            return;
+        }
+        // the dialog cannot be updated afterwards, so wait until every item is in place
+        populating.thenRun(() -> ClansPlus.support.getFoliaLib().getScheduler()
+                .runAtEntity(getOwner(), task -> DialogMenuRenderer.show(this)));
+    }
+
+    /** Fills the menu off the main thread and remembers when it is done. */
+    protected void populate(Runnable items) {
+        populating = ClansPlus.support.getFoliaLib().getScheduler().runAsync(task -> items.run());
+    }
+
+    /** Config key of this menu, e.g. ClanListInventory -> clan-list */
+    public String getMenuKey() {
+        return getClass().getSimpleName().replace("Inventory", "")
+                .replaceAll("(?<=[a-z])(?=[A-Z])", "-").toLowerCase(Locale.ROOT);
+    }
+
+    /** @return true if right-clicking this entry does something different from left-clicking */
+    public boolean hasSecondaryAction(String customData) {
+        return false;
     }
 
     @Override
@@ -87,8 +112,7 @@ public abstract class ClanPlusInventoryBase implements InventoryHolder {
 
     public abstract int getSlots();
 
-    public boolean handleMenu(InventoryClickEvent event) {
-        event.setCancelled(true);
+    public boolean handleMenu(MenuClick event) {
         return event.getCurrentItem() != null;
     }
 

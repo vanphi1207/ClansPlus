@@ -1,5 +1,6 @@
 package com.cortezromeo.clansplus.listener;
 
+import com.cortezromeo.clansplus.inventory.MenuClick;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import com.cortezromeo.clansplus.ClansPlus;
@@ -30,7 +31,10 @@ public class InventoryClickListener implements Listener {
     public void onClick(InventoryClickEvent event) {
         InventoryHolder holder = event.getInventory().getHolder();
 
-        if (holder instanceof ClanPlusInventoryBase) ((ClanPlusInventoryBase) holder).handleMenu(event);
+        if (holder instanceof ClanPlusInventoryBase menu) {
+            event.setCancelled(true);
+            menu.handleMenu(new MenuClick(event.getCurrentItem(), event.getClick()));
+        }
         if (holder instanceof ClanPlusStorageInventoryBase) ((ClanPlusStorageInventoryBase) holder).handleMenu(event);
     }
 

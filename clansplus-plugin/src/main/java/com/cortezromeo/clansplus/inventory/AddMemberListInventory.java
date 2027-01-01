@@ -15,7 +15,6 @@ import com.cortezromeo.clansplus.util.PlayerUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -58,7 +57,7 @@ public class AddMemberListInventory extends PaginatedInventory {
     }
 
     @Override
-    public boolean handleMenu(InventoryClickEvent event) {
+    public boolean handleMenu(MenuClick event) {
         if (!super.handleMenu(event))
             return false;
 
@@ -111,7 +110,7 @@ public class AddMemberListInventory extends PaginatedInventory {
 
     @Override
     public void setMenuItems() {
-        ClansPlus.support.getFoliaLib().getScheduler().runAsync(task -> {
+        populate(() -> {
 
             addPaginatedMenuItems(fileConfiguration, true);
 

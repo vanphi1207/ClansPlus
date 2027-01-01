@@ -113,6 +113,11 @@ public class Messages {
     public static String INVALID_NUMBER;
     public static String STORAGE_LOCKED;
     public static String STORAGE_CORRUPTED;
+    public static String DIALOG_CLOSE;
+    public static String DIALOG_SUBMIT;
+    public static String DIALOG_SEARCH_LABEL;
+    public static String DIALOG_PRIMARY_ACTION;
+    public static String DIALOG_SECONDARY_ACTION;
     public static String STORAGE_NUMBER_EXCEED_LIMIT;
     public static String USING_CHAT_BOX_CLAN_CHAT;
     public static String USING_CHAT_BOX_CREATE_CLAN;
@@ -284,6 +289,11 @@ public class Messages {
         INVALID_NUMBER = fileConfiguration.getString("messages.invalid-number");
         STORAGE_LOCKED = fileConfiguration.getString("messages.storage-locked");
         STORAGE_CORRUPTED = fileConfiguration.getString("messages.storage-corrupted");
+        DIALOG_CLOSE = fileConfiguration.getString("messages.dialog-close");
+        DIALOG_SUBMIT = fileConfiguration.getString("messages.dialog-submit");
+        DIALOG_SEARCH_LABEL = fileConfiguration.getString("messages.dialog-search-label");
+        DIALOG_PRIMARY_ACTION = fileConfiguration.getString("messages.dialog-primary-action");
+        DIALOG_SECONDARY_ACTION = fileConfiguration.getString("messages.dialog-secondary-action");
         STORAGE_NUMBER_EXCEED_LIMIT = fileConfiguration.getString("messages.storage-number-exceed-limit");
         USING_CHAT_BOX_CLAN_CHAT = fileConfiguration.getString("messages.using-chat-box.clan-chat");
         USING_CHAT_BOX_CREATE_CLAN = fileConfiguration.getString("messages.using-chat-box.create-clan");

@@ -9,7 +9,6 @@ import com.cortezromeo.clansplus.util.ItemUtil;
 import com.cortezromeo.clansplus.util.StringUtil;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -46,7 +45,7 @@ public class ViewClanInformationInventory extends ClanPlusInventoryBase {
     }
 
     @Override
-    public boolean handleMenu(InventoryClickEvent event) {
+    public boolean handleMenu(MenuClick event) {
         if (!super.handleMenu(event))
             return false;
 
@@ -71,7 +70,7 @@ public class ViewClanInformationInventory extends ClanPlusInventoryBase {
 
     @Override
     public void setMenuItems() {
-        ClansPlus.support.getFoliaLib().getScheduler().runAsync(task -> {
+        populate(() -> {
 
             addBasicButton(fileConfiguration, true);
 

@@ -12,7 +12,6 @@ import com.cortezromeo.clansplus.util.TimeUtil;
 import com.tcoded.folialib.wrapper.task.WrappedTask;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -71,7 +70,7 @@ public class EventsMenuInventory extends ClanPlusInventoryBase {
     }
 
     @Override
-    public boolean handleMenu(InventoryClickEvent event) {
+    public boolean handleMenu(MenuClick event) {
         if (!super.handleMenu(event))
             return false;
 
@@ -94,7 +93,7 @@ public class EventsMenuInventory extends ClanPlusInventoryBase {
 
     @Override
     public void setMenuItems() {
-        ClansPlus.support.getFoliaLib().getScheduler().runAsync(task -> {
+        populate(() -> {
             int closeItemSlot = fileConfiguration.getInt("items.close.slot");
             int backItemSlot = fileConfiguration.getInt("items.back.slot");
             int warEventItemSlot = fileConfiguration.getInt("items.warEvent.slot");
