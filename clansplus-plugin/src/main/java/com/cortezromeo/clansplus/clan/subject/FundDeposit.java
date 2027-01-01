@@ -42,7 +42,7 @@ public class FundDeposit extends SubjectManager {
             return false;
         }
 
-        if (amount <= 0) {
+        if (!Double.isFinite(amount) || amount <= 0) {
             MessageUtil.sendMessage(player, Messages.INVALID_NUMBER);
             return false;
         }

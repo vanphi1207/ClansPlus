@@ -3,7 +3,7 @@ package com.cortezromeo.clansplus.listener;
 import com.cortezromeo.clansplus.ClansPlus;
 import com.cortezromeo.clansplus.Settings;
 import io.papermc.paper.event.player.AsyncChatEvent;
-import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -19,8 +19,8 @@ public class PaperAsyncChatListener implements Listener {
     @EventHandler(priority = EventPriority.NORMAL)
     public void onChat(AsyncChatEvent event) {
         if (Settings.CHAT_SETTING_USE_PAPER_ASYNC_CHAT) {
-            TextComponent textComponent = (TextComponent) event.message();
-            if (ChatListenerHandler.handlePlayerChat(event.getPlayer(), textComponent.content()))
+            String message = PlainTextComponentSerializer.plainText().serialize(event.message());
+            if (ChatListenerHandler.handlePlayerChat(event.getPlayer(), message))
                 event.setCancelled(true);
         }
     }

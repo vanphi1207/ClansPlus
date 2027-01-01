@@ -4,7 +4,7 @@ import com.cortezromeo.clansplus.ClansPlus;
 import com.cortezromeo.clansplus.api.enums.ItemType;
 import com.cortezromeo.clansplus.listener.SignChangeListener;
 import com.cortezromeo.clansplus.util.ItemUtil;
-import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.SignChangeEvent;
@@ -30,7 +30,7 @@ public abstract class PaginatedInventory extends ClanPlusInventoryBase {
         event.setCancelled(true);
         StringBuilder stringBuilder = new StringBuilder();
         for (int signLineNumber = 0; signLineNumber <= 3; signLineNumber++) {
-            String signLineText = ((TextComponent) event.line(signLineNumber)).content();
+            String signLineText = PlainTextComponentSerializer.plainText().serialize(event.line(signLineNumber));
             stringBuilder.append(signLineText);
         }
         setSearch(stringBuilder.toString());

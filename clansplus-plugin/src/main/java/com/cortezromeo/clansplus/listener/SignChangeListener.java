@@ -61,7 +61,7 @@ public class SignChangeListener implements Listener {
                 getPlayerSignDatabase(player.getName()).getBlock().setType(Material.AIR);
                 getPlayerSignDatabase(player.getName()).getTimeOutTask().cancel();
             }
-            searchingQueryInventoryList.remove(player);
+            searchingQueryInventoryList.remove(player.getName());
         }
     }
 

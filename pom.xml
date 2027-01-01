@@ -19,7 +19,8 @@
     </modules>
 
     <properties>
-        <java.version>16</java.version>
+        <java.version>21</java.version>
+        <paper.version>1.21.8-R0.1-SNAPSHOT</paper.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -88,8 +89,8 @@
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>1.21.11-R0.1-SNAPSHOT</version>
-            <scope>compile</scope>
+            <version>${paper.version}</version>
+            <scope>provided</scope>
         </dependency>
     </dependencies>
 

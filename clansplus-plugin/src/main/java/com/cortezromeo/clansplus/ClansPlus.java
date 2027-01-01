@@ -84,7 +84,7 @@ public class ClansPlus extends JavaPlugin {
         log("");
         log("&fVersion: &b" + getDescription().getVersion());
         log("&fAuthor: &bCortez_Romeo");
-        log("&eRunning version: " + Bukkit.getServer().getClass().getName().split("\\.")[3]);
+        log("&eRunning version: " + Bukkit.getMinecraftVersion());
         if (support.isFoliaLibSupported()) log("      &2&lFOLIA SUPPORTED");
         log("");
         log("&fSupport:");

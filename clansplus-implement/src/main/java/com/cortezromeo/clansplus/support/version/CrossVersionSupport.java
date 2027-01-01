@@ -33,15 +33,8 @@ public class CrossVersionSupport extends VersionSupport {
 
     @Override
     public ItemStack getItemStack(ItemStack itemStack) {
-        if (itemStack == null)
-            return null;
-
-        ItemStack xItemStack = XMaterial.matchXMaterial(itemStack).parseItem();
-        xItemStack.setAmount(itemStack.getAmount());
-        xItemStack.setItemMeta(itemStack.getItemMeta());
-        if (getCustomData(itemStack) != null && !getCustomData(itemStack).equals(""))
-            xItemStack = addCustomData(xItemStack, getCustomData(itemStack));
-        return xItemStack;
+        // 1.21+ only: a clone keeps all data components, including items XSeries does not know yet
+        return itemStack == null ? null : itemStack.clone();
     }
 
     @Override
@@ -186,7 +179,7 @@ public class CrossVersionSupport extends VersionSupport {
             getPlugin().getLogger().severe("Please take a look at those valid particles right here:");
             getPlugin().getLogger().severe("https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Particle.html");
             getPlugin().getLogger().severe("----------------------------------------------------");
-            return Particle.BARRIER;
+            return Particle.FLAME;
         }
     }
 
