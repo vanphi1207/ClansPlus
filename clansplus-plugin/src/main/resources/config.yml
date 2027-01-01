@@ -308,6 +308,17 @@ ui:
     enabled: false
     # use an input box instead of typing in chat (create clan, custom name, clan message)
     text-input: true
+    # Icons on dialog buttons (1.21.9+). By default a button shows the same head or material
+    # as its chest item. Override by action id with a texture path or a MiniMessage tag, e.g.
+    #   search: 'item/spyglass'
+    #   events: '<sprite:blocks:block/tnt_side>'
+    #   back: '<head:Notch>'
+    icons:
+      enabled: true
+      overrides:
+        spawn: 'item/compass_00'
+        setSpawn: 'item/compass_00'
+        skillsMenu: 'item/nether_star'
     menus:
       add-ally-list: true
       add-member-list: true

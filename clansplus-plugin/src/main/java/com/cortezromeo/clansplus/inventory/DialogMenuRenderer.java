@@ -44,25 +44,33 @@ final class DialogMenuRenderer {
         List<ActionButton> navigation = new ArrayList<>();
         List<DialogBody> body = new ArrayList<>();
         Set<String> seenInfo = new java.util.HashSet<>();
+        Component closeLabel = null;
 
         for (ItemStack item : menu.getInventory().getContents()) {
             if (item == null || item.getType().isAir())
                 continue;
             String data = ClansPlus.nms.getCustomData(item);
             ItemMeta meta = item.getItemMeta();
-            if (data == null || data.isEmpty() || data.equals("border") || data.equals("close") || meta == null)
+            if (data == null || data.isEmpty() || data.equals("border") || meta == null)
                 continue;
 
             Component name = meta.hasDisplayName() ? LEGACY.deserialize(meta.getDisplayName()) : Component.text(data);
             Component lore = lore(meta);
+            Component label = DialogIcons.label(item, data, name);
 
-            if (INFO_ENTRIES.contains(data)) {
-                if (seenInfo.add(data))
-                    body.add(DialogBody.plainMessage(lore == null ? name : name.appendNewline().append(lore), 300));
+            // the chest's own close button becomes the dialog's exit button
+            if (data.equals("close")) {
+                closeLabel = label;
                 continue;
             }
 
-            ActionButton button = button(menu.getOwner(), name, lore, view -> click(menu, item, data, lore));
+            if (INFO_ENTRIES.contains(data)) {
+                if (seenInfo.add(data))
+                    body.add(DialogBody.plainMessage(lore == null ? label : label.appendNewline().append(lore), 300));
+                continue;
+            }
+
+            ActionButton button = button(menu.getOwner(), label, lore, view -> click(menu, item, data, lore));
             if (data.equals("back") || data.equals("prevPage") || data.equals("nextPage"))
                 navigation.add(button);
             else
@@ -70,7 +78,9 @@ final class DialogMenuRenderer {
         }
         buttons.addAll(navigation);
 
-        ActionButton close = ActionButton.create(LEGACY.deserialize(color(Messages.DIALOG_CLOSE)), null, BUTTON_WIDTH, null);
+        if (closeLabel == null)
+            closeLabel = LEGACY.deserialize(color(Messages.DIALOG_CLOSE));
+        ActionButton close = ActionButton.create(closeLabel, null, BUTTON_WIDTH, null);
         if (buttons.isEmpty()) {
             open(menu.getOwner(), title(menu), body, List.of(), DialogType.notice(close));
             return;
